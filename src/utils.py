@@ -25,6 +25,7 @@ def get_mysql_config() -> dict:
         "password": os.getenv("MYSQL_PASSWORD"),
         "database": os.getenv("MYSQL_DATABASE")
         or "student_career_prediction",
+        "ssl_disabled": False,
     }
 
     try:
@@ -32,11 +33,16 @@ def get_mysql_config() -> dict:
 
         secrets = st.secrets
 
-        for key in ("MYSQL_HOST", "MYSQL_USER", "MYSQL_PASSWORD",
-                    "MYSQL_DATABASE"):
+        for key in (
+            "MYSQL_HOST",
+            "MYSQL_USER",
+            "MYSQL_PASSWORD",
+            "MYSQL_DATABASE",
+        ):
             if key in secrets:
                 config_key = (
-                    "database" if key == "MYSQL_DATABASE"
+                    "database"
+                    if key == "MYSQL_DATABASE"
                     else key.removeprefix("MYSQL_").lower()
                 )
                 config[config_key] = secrets[key]
@@ -44,8 +50,7 @@ def get_mysql_config() -> dict:
         if "MYSQL_PORT" in secrets:
             config["port"] = int(secrets["MYSQL_PORT"])
 
-    except FileNotFoundError:
-        # Streamlit Secrets are not configured in this environment.
+    except (FileNotFoundError, ImportError):
         pass
 
     return config

@@ -38,7 +38,6 @@ def get_connection():
         )
     except Error as exc:
         error_code = getattr(exc, "errno", None) or "unknown"
-        # Do not include credentials in the displayed error.
         raise DatabaseConnectionError(
             f"MySQL connection failed (error {error_code}, "
             f"{type(exc).__name__}). Check the Aiven host, port, "
@@ -46,7 +45,7 @@ def get_connection():
         ) from exc
 
 
-def fetch_student_records():
+def fetch_student_records() -> list[dict]:
     connection = None
     cursor = None
 
@@ -82,3 +81,53 @@ def fetch_student_records():
 
         if connection is not None and connection.is_connected():
             connection.close()
+
+
+def insert_student_prediction(student_data: dict) -> bool:
+    connection = get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+
+        query = (
+            "INSERT INTO students (student_id, name, age, department, semester, "
+            "cgpa, attendance, previous_marks, assignment_score, internal_marks, "
+            "external_marks, coding_skill, communication_skill, "
+            "problem_solving_skill, projects, certifications, learning_hours, "
+            "internship, online_courses, hackathon, created_at) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, "
+            "%s, %s, %s, %s, %s, %s, %s, NOW())"
+        )
+
+        values = (
+            student_data.get("student_id"),
+            student_data.get("name"),
+            student_data.get("age"),
+            student_data.get("department"),
+            student_data.get("semester"),
+            student_data.get("cgpa"),
+            student_data.get("attendance"),
+            student_data.get("previous_marks"),
+            student_data.get("assignment_score"),
+            student_data.get("internal_marks"),
+            student_data.get("external_marks"),
+            student_data.get("coding_skill"),
+            student_data.get("communication_skill"),
+            student_data.get("problem_solving_skill"),
+            student_data.get("projects"),
+            student_data.get("certifications"),
+            student_data.get("learning_hours"),
+            student_data.get("internship"),
+            student_data.get("online_courses"),
+            student_data.get("hackathon"),
+        )
+
+        cursor.execute(query, values)
+        connection.commit()
+        return True
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
