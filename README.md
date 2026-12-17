@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI-Powered Student Performance & Career Prediction System
 
 This project is a beginner-friendly but professional academic mini-project built with Python and Streamlit. It predicts a student's final academic performance, suggests a suitable career domain, identifies academic support needs, and recommends skills to develop.
@@ -124,3 +125,7 @@ During a college presentation, show:
 6. Admin analytics dashboard
 
 This demonstrates the full machine learning lifecycle from data to deployment.
+=======
+# AI-Student-Performance-Career-Prediction-and-personal-improvement
+sample project
+>>>>>>> 7755c1818bf6b575f5b85a9156e5b4e70b07c806
